@@ -1,10 +1,20 @@
 /* =========================================================
-   PARA EDITAR EL CATÁLOGO: modificá el array PRODUCTS.
-   Cada producto puede tener varias fotos en "images",
-   apuntando a archivos dentro de la carpeta /images.
-   Para agregar una foto nueva: subí el archivo a /images
-   y agregá su nombre a la lista del producto.
+   CÓMO EDITAR EL CATÁLOGO
+   Todo lo que se ve en las tarjetas sale de la lista PRODUCTS.
+   Para cambiar algo, editá el texto entre comillas de ese producto.
+
+   Campos de cada producto:
+     name      → nombre
+     tag       → etiqueta chica sobre la foto
+     category  → lista con: "gamer", "futbol", "decor", "organizadores"
+     price     → ej: "$12.000". Si lo dejás vacío ("") dice "Consultar precio"
+     medidas   → ej: "12 x 8 x 6 cm". Si está vacío, no se muestra esa fila
+     colores   → colores disponibles
+     material  → material de impresión
+     desc      → descripción corta
+     images    → fotos (archivos dentro de la carpeta images/). La primera es la portada
 ========================================================= */
+
 const WHATSAPP_NUMBER = "5493412633974";
 
 const PRODUCTS = [
@@ -13,8 +23,11 @@ const PRODUCTS = [
     name: "Karambit CS2",
     tag: "CS2",
     category: ["gamer"],
-    price: "Consultar precio",
-    desc: "Réplica decorativa a escala del karambit de Counter-Strike 2. Pieza sólida, ideal para exhibir.",
+    price: "",
+    medidas: "",
+    colores: "Blanco",
+    material: "PLA",
+    desc: "Réplica decorativa del karambit de Counter-Strike 2 para exhibir en tu setup.",
     images: ["images/karambit-1.jpg", "images/karambit-2.jpg"]
   },
   {
@@ -22,8 +35,11 @@ const PRODUCTS = [
     name: "Mate River Plate",
     tag: "Mates",
     category: ["futbol"],
-    price: "Consultar precio",
-    desc: "Mate impreso con el escudo de tu club en relieve y detalles a dos colores. Consultá otros clubes.",
+    price: "",
+    medidas: "",
+    colores: "Blanco, rojo y negro",
+    material: "PLA",
+    desc: "Mate impreso en multicolor con el escudo del club en relieve. Consultá por otros clubes.",
     images: ["images/mate-river-1.jpg", "images/mate-river-2.jpg", "images/mate-river-3.jpg", "images/mate-river-4.jpg"]
   },
   {
@@ -31,17 +47,23 @@ const PRODUCTS = [
     name: "Figura Messi",
     tag: "Figura",
     category: ["decor", "futbol"],
-    price: "Consultar precio",
-    desc: "Estatuilla de colección con base numerada, ideal para escritorio o vitrina.",
+    price: "",
+    medidas: "",
+    colores: "Blanco",
+    material: "PLA",
+    desc: "Figura de colección con base y nombre grabado, ideal para escritorio o vitrina.",
     images: ["images/messi-1.jpg"]
   },
   {
     id: "spiderman",
     name: "Spider-Man String Art",
     tag: "String Art",
-    category: ["gamer", "decor"],
-    price: "Consultar precio",
-    desc: "Cuadro circular con hilado tipo tela de araña sobre base impresa y soporte con logo.",
+    category: ["decor"],
+    price: "",
+    medidas: "",
+    colores: "Negro y rojo",
+    material: "PLA",
+    desc: "Cuadro circular de hilado con forma de tela de araña, sobre base con logo.",
     images: ["images/spiderman-1.jpg", "images/spiderman-2.jpg"]
   },
   {
@@ -49,17 +71,23 @@ const PRODUCTS = [
     name: "Cuadro Silueta Circular",
     tag: "Escena",
     category: ["decor"],
-    price: "Consultar precio",
-    desc: "Escena recortada en aro circular con base propia. Diseño a pedido con la escena que elijas.",
-    images: ["images/silueta-1.jpg", "images/silueta-2.jpg", "images/silueta-3.jpg"]
+    price: "",
+    medidas: "",
+    colores: "Negro",
+    material: "PLA",
+    desc: "Escena recortada dentro de un aro circular con base. Se ve increíble a contraluz.",
+    images: ["images/silueta-1.jpg", "images/silueta-2.jpg", "images/silueta-3.jpg", "images/silueta-4.jpg"]
   },
   {
     id: "jesus",
-    name: "Nicho con Figura Religiosa",
+    name: "Jesucristo impreso en blanco",
     tag: "Religioso",
     category: ["decor"],
-    price: "Consultar precio",
-    desc: "Arco impreso en blanco con figura de detalle fino en su interior. Para repisa o mesa de luz.",
+    price: "",
+    medidas: "",
+    colores: "Blanco",
+    material: "PLA",
+    desc: "Figura de Jesucristo dentro de un nicho en arco.",
     images: ["images/jesus-1.jpg", "images/jesus-2.jpg"]
   },
   {
@@ -67,112 +95,175 @@ const PRODUCTS = [
     name: "Organizador de Cosméticos",
     tag: "Organizador",
     category: ["organizadores"],
-    price: "Consultar precio",
-    desc: "Compartimentos para pinceles, labiales, polvos y accesorios. Base antideslizante.",
-    images: ["images/cosmetiquero-1.jpg"]
+    price: "",
+    medidas: "",
+    colores: "Negro",
+    material: "PLA",
+    desc: "Compartimentos para pinceles, labiales, polvos y accesorios.",
+    images: ["images/cosmetiquero-1.jpg", "images/cosmetiquero-2.jpg", "images/cosmetiquero-3.jpg"]
   }
 ];
 
-function waLink(productName){
-  const text = encodeURIComponent("Hola! Quiero pedir: " + productName);
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+/* ---------- Utilidades ---------- */
+function waLink(text) {
+  return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
 }
-
-const grid = document.getElementById('grid');
-
-function cameraIcon(){
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  });
+  (children || []).forEach(c => node.appendChild(c));
+  return node;
 }
+const priceLabel = p => (p.price && p.price.trim()) ? p.price : "Consultar precio";
 
-PRODUCTS.forEach((p, idx) => {
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.dataset.cat = p.category.join(' ');
-  card.innerHTML = `
-    <div class="card-img" data-idx="${idx}">
-      <span class="card-tag">${p.tag}</span>
-      ${p.images.length > 1 ? `<span class="card-count">${cameraIcon()} ${p.images.length}</span>` : ''}
-      <img src="${p.images[0]}" alt="${p.name}">
-    </div>
-    <div class="card-body">
-      <h3>${p.name}</h3>
-      <p>${p.desc}</p>
-      <div class="card-foot">
-        <span class="price">${p.price}</span>
-        <a class="order-btn" href="${waLink(p.name)}" target="_blank" rel="noopener">Pedir ↗</a>
-      </div>
-    </div>
-  `;
-  grid.appendChild(card);
+/* Todos los enlaces con data-wa abren WhatsApp con ese mensaje */
+document.querySelectorAll("[data-wa]").forEach(a => {
+  a.setAttribute("href", waLink(a.dataset.wa));
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noopener");
 });
 
-/* filtros */
-const filters = document.querySelectorAll('.filter');
-filters.forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    filters.forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    const f = btn.dataset.filter;
-    document.querySelectorAll('.card').forEach(c=>{
-      const cats = c.dataset.cat.split(' ');
-      c.style.display = (f==='all' || cats.includes(f)) ? '' : 'none';
-    });
+/* ---------- Tarjetas ---------- */
+const grid = document.getElementById("grid");
+
+function buildCard(p, index) {
+  const media = el("button", {
+    class: "card-media", type: "button",
+    "aria-label": "Ver fotos de " + p.name
+  }, [
+    el("img", { src: p.images[0], alt: p.name, loading: "lazy", width: "800", height: "1000" }),
+    el("span", { class: "chip", text: p.tag })
+  ]);
+  if (p.images.length > 1) {
+    const count = el("span", { class: "count" });
+    count.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    count.appendChild(document.createTextNode(String(p.images.length)));
+    media.appendChild(count);
+  }
+  media.addEventListener("click", () => openLightbox(index, media));
+
+  const dl = el("dl", { class: "specs" });
+  [["Material", p.material], ["Colores", p.colores], ["Medidas", p.medidas]].forEach(([k, v]) => {
+    if (v && v.trim()) {
+      dl.appendChild(el("dt", { text: k }));
+      dl.appendChild(el("dd", { text: v }));
+    }
+  });
+
+  const hasPrice = p.price && p.price.trim();
+  const foot = el("div", { class: "card-foot" }, [
+    el("span", { class: "price" + (hasPrice ? "" : " ask"), text: priceLabel(p) }),
+    el("a", {
+      class: "btn btn-red btn-sm", text: "Pedir",
+      href: waLink("Hola! Quiero pedir: " + p.name), target: "_blank", rel: "noopener"
+    })
+  ]);
+
+  const body = el("div", { class: "card-body" }, [
+    el("h3", { text: p.name }),
+    el("p", { class: "card-desc", text: p.desc }),
+    dl,
+    foot
+  ]);
+
+  const card = el("article", { class: "card" }, [media, body]);
+  card.dataset.cat = p.category.join(" ");
+  return card;
+}
+
+PRODUCTS.forEach((p, i) => grid.appendChild(buildCard(p, i)));
+
+/* ---------- Filtros ---------- */
+const filterBtns = document.querySelectorAll(".filter");
+
+function applyFilter(f) {
+  filterBtns.forEach(b => {
+    const on = b.dataset.filter === f;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  grid.querySelectorAll(".card").forEach(c => {
+    c.hidden = !(f === "all" || c.dataset.cat.split(" ").includes(f));
+  });
+}
+filterBtns.forEach(b => b.addEventListener("click", () => applyFilter(b.dataset.filter)));
+
+/* Los cuadros de categoría de arriba filtran y bajan al catálogo */
+document.querySelectorAll("[data-go-filter]").forEach(t => {
+  t.addEventListener("click", () => {
+    applyFilter(t.dataset.goFilter);
+    document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
   });
 });
 
-/* lightbox */
-const lightbox = document.getElementById('lightbox');
-const lbImage = document.getElementById('lbImage');
-const lbTitle = document.getElementById('lbTitle');
-const lbThumbs = document.getElementById('lbThumbs');
-const lbPrice = document.getElementById('lbPrice');
-const lbOrder = document.getElementById('lbOrder');
-let currentProduct = null;
-let currentIndex = 0;
+/* ---------- Galería ---------- */
+const lb = document.getElementById("lightbox");
+const lbImage = document.getElementById("lbImage");
+const lbTitle = document.getElementById("lbTitle");
+const lbThumbs = document.getElementById("lbThumbs");
+const lbPrice = document.getElementById("lbPrice");
+const lbOrder = document.getElementById("lbOrder");
+const lbPrev = document.getElementById("lbPrev");
+const lbNext = document.getElementById("lbNext");
+let current = null, idx = 0, lastFocus = null;
 
-function openLightbox(productIdx){
-  currentProduct = PRODUCTS[productIdx];
-  currentIndex = 0;
-  renderLightbox();
-  lightbox.classList.add('open');
+function renderLightbox() {
+  const src = current.images[idx];
+  lbImage.src = src;
+  lbImage.alt = current.name + " — foto " + (idx + 1) + " de " + current.images.length;
+  lbTitle.textContent = current.name;
+  lbPrice.textContent = priceLabel(current);
+  lbOrder.href = waLink("Hola! Quiero pedir: " + current.name);
+  const many = current.images.length > 1;
+  lbPrev.hidden = !many;
+  lbNext.hidden = !many;
+  lbThumbs.hidden = !many;
+  lbThumbs.replaceChildren(...current.images.map((s, i) => {
+    const b = el("button", { type: "button", "aria-label": "Ver foto " + (i + 1) }, [el("img", { src: s, alt: "" })]);
+    if (i === idx) b.classList.add("is-active");
+    b.addEventListener("click", () => { idx = i; renderLightbox(); });
+    return b;
+  }));
 }
-function renderLightbox(){
-  const imgSrc = currentProduct.images[currentIndex];
-  lbImage.src = imgSrc;
-  lbImage.alt = currentProduct.name;
-  lbTitle.textContent = currentProduct.name;
-  lbPrice.textContent = currentProduct.price;
-  lbOrder.href = waLink(currentProduct.name);
-  lbThumbs.innerHTML = currentProduct.images.map((src,i)=>`
-    <div class="lb-thumb ${i===currentIndex?'active':''}" data-i="${i}">
-      <img src="${src}" alt="">
-    </div>
-  `).join('');
-  lbThumbs.querySelectorAll('.lb-thumb').forEach(t=>{
-    t.addEventListener('click', ()=>{
-      currentIndex = parseInt(t.dataset.i);
-      renderLightbox();
-    });
-  });
+function openLightbox(productIndex, opener) {
+  current = PRODUCTS[productIndex];
+  idx = 0;
+  lastFocus = opener || null;
+  renderLightbox();
+  lb.hidden = false;
+  document.body.style.overflow = "hidden";
+  document.getElementById("lbClose").focus();
 }
-document.getElementById('lbClose').addEventListener('click', ()=> lightbox.classList.remove('open'));
-lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) lightbox.classList.remove('open'); });
-document.getElementById('lbPrev').addEventListener('click', ()=>{
-  currentIndex = (currentIndex - 1 + currentProduct.images.length) % currentProduct.images.length;
+function closeLightbox() {
+  lb.hidden = true;
+  document.body.style.overflow = "";
+  if (lastFocus) lastFocus.focus();
+}
+function step(d) {
+  idx = (idx + d + current.images.length) % current.images.length;
   renderLightbox();
-});
-document.getElementById('lbNext').addEventListener('click', ()=>{
-  currentIndex = (currentIndex + 1) % currentProduct.images.length;
-  renderLightbox();
-});
-document.addEventListener('keydown', (e)=>{
-  if(!lightbox.classList.contains('open')) return;
-  if(e.key === 'Escape') lightbox.classList.remove('open');
-  if(e.key === 'ArrowLeft') document.getElementById('lbPrev').click();
-  if(e.key === 'ArrowRight') document.getElementById('lbNext').click();
+}
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+lbPrev.addEventListener("click", () => step(-1));
+lbNext.addEventListener("click", () => step(1));
+document.addEventListener("keydown", e => {
+  if (lb.hidden) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft" && current.images.length > 1) step(-1);
+  if (e.key === "ArrowRight" && current.images.length > 1) step(1);
 });
 
-grid.addEventListener('click', (e)=>{
-  const imgBox = e.target.closest('.card-img');
-  if(imgBox) openLightbox(parseInt(imgBox.dataset.idx));
+/* Deslizar con el dedo en el celular */
+let touchX = null;
+lbImage.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+lbImage.addEventListener("touchend", e => {
+  if (touchX === null || current.images.length < 2) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  touchX = null;
 });

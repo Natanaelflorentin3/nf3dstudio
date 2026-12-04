@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="NF3D Studio">
+  <defs>
+    <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9dadd"/>
+      <stop offset="1" stop-color="#7d7e85"/>
+    </linearGradient>
+    <linearGradient id="gLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f4f5"/>
+      <stop offset="0.55" stop-color="#b5b6bb"/>
+      <stop offset="1" stop-color="#6f7077"/>
+    </linearGradient>
+    <linearGradient id="gRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/>
+      <stop offset="1" stop-color="#16161a"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4150"/>
+      <stop offset="1" stop-color="#b3121f"/>
+    </linearGradient>
+    <linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2b30"/>
+      <stop offset="1" stop-color="#0e0e10"/>
+    </linearGradient>
+  </defs>
+
+  <!-- caras del cubo -->
+  <polygon points="100,20 169,60 100,100 31,60" fill="url(#gTop)"/>
+  <polygon points="31,60 100,100 100,180 31,140" fill="url(#gLeft)"/>
+  <polygon points="100,100 169,60 169,140 100,180" fill="url(#gRight)"/>
+
+  <!-- hueco de la cara superior (cama de impresión) -->
+  <polygon points="100,38 135,60 100,82 65,60" fill="url(#gDark)"/>
+
+  <!-- N sobre la cara izquierda -->
+  <g transform="matrix(69 40 0 80 31 60)">
+    <polygon fill="url(#gDark)" points="0.2,0.2 0.36,0.2 0.64,0.58 0.64,0.2 0.8,0.2 0.8,0.8 0.64,0.8 0.36,0.42 0.36,0.8 0.2,0.8"/>
+  </g>
+
+  <!-- F sobre la cara derecha -->
+  <g transform="matrix(69 -40 0 80 100 100)">
+    <polygon fill="url(#gRed)" points="0.2,0.2 0.8,0.2 0.8,0.36 0.38,0.36 0.38,0.46 0.7,0.46 0.7,0.62 0.38,0.62 0.38,0.8 0.2,0.8"/>
+  </g>
+
+  <!-- aristas -->
+  <g fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round">
+    <polygon points="100,20 169,60 169,140 100,180 31,140 31,60"/>
+    <polyline points="31,60 100,100 169,60"/>
+    <line x1="100" y1="100" x2="100" y2="180"/>
+  </g>
+</svg>
