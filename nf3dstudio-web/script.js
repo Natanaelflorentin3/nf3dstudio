@@ -19,6 +19,13 @@ const WHATSAPP_NUMBER = "5493412633974";
 
 const PRODUCTS = [
   {
+    id: "controles", name: "Organizador de controles remotos", tag: "Lanzamiento",
+    category: ["organizadores"], price: "$5.000", oldPrice: "$7.000", featured: true,
+    medidas: "", colores: "Negro; consultá otros colores", material: "",
+    desc: "Tres compartimentos y acabado acanalado para mantener tus controles ordenados.",
+    images: ["images/controles-1.webp", "images/controles-2.webp", "images/controles-3.webp", "images/controles-4.webp"]
+  },
+  {
     id: "karambit",
     name: "Karambit CS2",
     tag: "CS2",
@@ -118,6 +125,14 @@ function el(tag, attrs, children) {
   (children || []).forEach(c => node.appendChild(c));
   return node;
 }
+function track(event, params) { if (typeof window.gtag === "function") window.gtag("event", event, params); }
+function orderMessage(p) { return "Hola! Quiero pedir: " + p.name + (p.price ? " (" + p.price + ")" : ""); }
+function priceNode(p) {
+  const node = el("div", {class: "price-stack"});
+  if (p.oldPrice && p.price) node.appendChild(el("s", {class:"old-price", text:p.oldPrice}));
+  node.appendChild(el("span", {class:"price" + (p.price ? "" : " ask"), text:priceLabel(p)}));
+  return node;
+}
 const priceLabel = p => (p.price && p.price.trim()) ? p.price : "Consultar precio";
 
 /* Todos los enlaces con data-wa abren WhatsApp con ese mensaje */
@@ -125,6 +140,7 @@ document.querySelectorAll("[data-wa]").forEach(a => {
   a.setAttribute("href", waLink(a.dataset.wa));
   a.setAttribute("target", "_blank");
   a.setAttribute("rel", "noopener");
+  a.addEventListener("click", () => track("whatsapp_click", {source:a.id || a.textContent.trim()}));
 });
 
 /* ---------- Tarjetas ---------- */
@@ -156,13 +172,14 @@ function buildCard(p, index) {
 
   const hasPrice = p.price && p.price.trim();
   const foot = el("div", { class: "card-foot" }, [
-    el("span", { class: "price" + (hasPrice ? "" : " ask"), text: priceLabel(p) }),
+    priceNode(p),
     el("a", {
       class: "btn btn-red btn-sm", text: "Pedir",
-      href: waLink("Hola! Quiero pedir: " + p.name), target: "_blank", rel: "noopener"
+      href: waLink(orderMessage(p)), target: "_blank", rel: "noopener"
     })
   ]);
 
+  foot.querySelector("a").addEventListener("click", () => track("whatsapp_click", {product_id:p.id, product_name:p.name}));
   const body = el("div", { class: "card-body" }, [
     el("h3", { text: p.name }),
     el("p", { class: "card-desc", text: p.desc }),
@@ -175,7 +192,8 @@ function buildCard(p, index) {
   return card;
 }
 
-PRODUCTS.forEach((p, i) => grid.appendChild(buildCard(p, i)));
+PRODUCTS.forEach((p, i) => { grid.appendChild(buildCard(p, i)); if(p.featured) document.getElementById("featured-grid").appendChild(buildCard(p,i)); });
+if (!PRODUCTS.some(p=>p.featured)) document.querySelector(".featured").hidden = true;
 
 /* ---------- Filtros ---------- */
 const filterBtns = document.querySelectorAll(".filter");
@@ -216,8 +234,8 @@ function renderLightbox() {
   lbImage.src = src;
   lbImage.alt = current.name + " — foto " + (idx + 1) + " de " + current.images.length;
   lbTitle.textContent = current.name;
-  lbPrice.textContent = priceLabel(current);
-  lbOrder.href = waLink("Hola! Quiero pedir: " + current.name);
+  lbPrice.replaceChildren(priceNode(current));
+  lbOrder.href = waLink(orderMessage(current));
   const many = current.images.length > 1;
   lbPrev.hidden = !many;
   lbNext.hidden = !many;
@@ -231,6 +249,7 @@ function renderLightbox() {
 }
 function openLightbox(productIndex, opener) {
   current = PRODUCTS[productIndex];
+  track("product_view", {product_id:current.id, product_name:current.name});
   idx = 0;
   lastFocus = opener || null;
   renderLightbox();
@@ -267,3 +286,5 @@ lbImage.addEventListener("touchend", e => {
   if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
   touchX = null;
 });
+
+lbOrder.addEventListener("click", () => { if(current) track("whatsapp_click", {product_id:current.id, product_name:current.name, source:"gallery"}); });
