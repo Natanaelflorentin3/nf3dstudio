@@ -19,6 +19,14 @@ const WHATSAPP_NUMBER = "5493412633974";
 
 const PRODUCTS = [
   {
+    id: "hoodie", name: "Portalápices Hoodie 3D", tag: "Nuevo",
+    category: ["organizadores"], price: "", featured: true,
+    medidas: "", colores: "Negro", material: "",
+    desc: "Portalápices con diseño urbano, ideal para lapiceras, lápices y resaltadores.",
+    images: ["images/hoodie-1.webp", "images/hoodie-2.webp"],
+    video: "videos/portalapices-hoodie.mp4", videoPoster: "images/hoodie-video.webp"
+  },
+  {
     id: "controles", name: "Organizador de controles remotos", tag: "Lanzamiento",
     category: ["organizadores"], price: "$5.000", oldPrice: "$7.000", featured: true,
     medidas: "", colores: "Negro; consultá otros colores", material: "",
@@ -149,7 +157,7 @@ const grid = document.getElementById("grid");
 function buildCard(p, index) {
   const media = el("button", {
     class: "card-media", type: "button",
-    "aria-label": "Ver fotos de " + p.name
+    "aria-label": "Ver galería de " + p.name
   }, [
     el("img", { src: p.images[0], alt: p.name, loading: "lazy", width: "800", height: "1000" }),
     el("span", { class: "chip", text: p.tag })
@@ -160,6 +168,7 @@ function buildCard(p, index) {
     count.appendChild(document.createTextNode(String(p.images.length)));
     media.appendChild(count);
   }
+  if (p.video) media.appendChild(el("span", {class:"video-chip", text:"▶ Video"}));
   media.addEventListener("click", () => openLightbox(index, media));
 
   const dl = el("dl", { class: "specs" });
@@ -220,6 +229,8 @@ document.querySelectorAll("[data-go-filter]").forEach(t => {
 
 /* ---------- Galería ---------- */
 const lb = document.getElementById("lightbox");
+const lbVideo = document.getElementById("lbVideo");
+const mediaItems = p => [...p.images.map(src => ({src, type:"image"})), ...(p.video ? [{src:p.video, type:"video", poster:p.videoPoster}] : [])];
 const lbImage = document.getElementById("lbImage");
 const lbTitle = document.getElementById("lbTitle");
 const lbThumbs = document.getElementById("lbThumbs");
@@ -230,20 +241,35 @@ const lbNext = document.getElementById("lbNext");
 let current = null, idx = 0, lastFocus = null;
 
 function renderLightbox() {
-  const src = current.images[idx];
-  lbImage.src = src;
-  lbImage.alt = current.name + " — foto " + (idx + 1) + " de " + current.images.length;
+  const items = mediaItems(current);
+  const item = items[idx];
+  lbVideo.pause();
+  lbVideo.removeAttribute("src");
+  lbVideo.load();
+  lbImage.hidden = item.type === "video";
+  lbVideo.hidden = item.type !== "video";
+  if (item.type === "video") {
+    lbVideo.poster = item.poster || current.images[0];
+    lbVideo.src = item.src;
+    lbVideo.muted = true;
+    lbVideo.play().catch(() => {});
+    track("product_video_view", {product_id:current.id});
+  } else {
+    lbImage.src = item.src;
+    lbImage.alt = current.name + " — foto " + (idx + 1);
+  }
   lbTitle.textContent = current.name;
   lbPrice.replaceChildren(priceNode(current));
   lbOrder.href = waLink(orderMessage(current));
-  const many = current.images.length > 1;
+  const many = items.length > 1;
   lbPrev.hidden = !many;
   lbNext.hidden = !many;
   lbThumbs.hidden = !many;
-  lbThumbs.replaceChildren(...current.images.map((s, i) => {
-    const b = el("button", { type: "button", "aria-label": "Ver foto " + (i + 1) }, [el("img", { src: s, alt: "" })]);
+  lbThumbs.replaceChildren(...items.map((m, i) => {
+    const b = el("button", {type:"button", "aria-label":m.type === "video" ? "Ver video" : "Ver foto " + (i+1), "aria-pressed":String(i===idx)}, [el("img", {src:m.type === "video" ? (m.poster || current.images[0]) : m.src, alt:""})]);
+    if (m.type === "video") b.appendChild(el("span", {class:"thumb-play", text:"▶"}));
     if (i === idx) b.classList.add("is-active");
-    b.addEventListener("click", () => { idx = i; renderLightbox(); });
+    b.addEventListener("click", () => {idx=i; renderLightbox();});
     return b;
   }));
 }
@@ -258,12 +284,15 @@ function openLightbox(productIndex, opener) {
   document.getElementById("lbClose").focus();
 }
 function closeLightbox() {
+  lbVideo.pause();
+  lbVideo.removeAttribute("src");
+  lbVideo.load();
   lb.hidden = true;
   document.body.style.overflow = "";
   if (lastFocus) lastFocus.focus();
 }
 function step(d) {
-  idx = (idx + d + current.images.length) % current.images.length;
+  idx = (idx + d + mediaItems(current).length) % mediaItems(current).length;
   renderLightbox();
 }
 document.getElementById("lbClose").addEventListener("click", closeLightbox);
@@ -273,15 +302,16 @@ lbNext.addEventListener("click", () => step(1));
 document.addEventListener("keydown", e => {
   if (lb.hidden) return;
   if (e.key === "Escape") closeLightbox();
-  if (e.key === "ArrowLeft" && current.images.length > 1) step(-1);
-  if (e.key === "ArrowRight" && current.images.length > 1) step(1);
+  if (e.target === lbVideo) return;
+  if (e.key === "ArrowLeft" && mediaItems(current).length > 1) step(-1);
+  if (e.key === "ArrowRight" && mediaItems(current).length > 1) step(1);
 });
 
 /* Deslizar con el dedo en el celular */
 let touchX = null;
 lbImage.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
 lbImage.addEventListener("touchend", e => {
-  if (touchX === null || current.images.length < 2) return;
+  if (touchX === null || mediaItems(current).length < 2) return;
   const dx = e.changedTouches[0].clientX - touchX;
   if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
   touchX = null;

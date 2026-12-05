@@ -282,3 +282,10 @@ ul,ol{list-style:none}
 .specs:empty{display:none}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-logo{order:0;height:260px;margin:0}.hero-logo img{width:100%}.pillars{margin-top:24px}}
 @media(max-width:560px){.hero{padding-top:28px}.hero h1{font-size:clamp(36px,9vw,52px)}.hero-logo{height:220px}.hero-actions{margin-top:20px}.featured .card{display:flex}.nav-links{gap:10px}.nav-links a{font-size:12px}.brand-name{font-size:23px}.brand-mark{width:30px;height:30px}.card-foot{flex-wrap:wrap}}
+
+/* Galería multimedia V5.1 */
+.lb-stage video{width:100%;height:100%;object-fit:contain;background:#111;display:block}
+.lb-stage [hidden]{display:none!important}
+.lb-thumbs button{position:relative;flex-shrink:0}
+.thumb-play{position:absolute;inset:0;display:grid;place-items:center;background:#0006;color:white;font-size:22px}
+.video-chip{position:absolute;bottom:12px;left:12px;background:#171717e8;color:white;padding:5px 9px;border-radius:6px;font-size:12px}
