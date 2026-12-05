@@ -34,6 +34,14 @@ const PRODUCTS = [
     images: ["images/controles-portada.webp", "images/controles-1.webp", "images/controles-2.webp", "images/controles-3.webp", "images/controles-4.webp"]
   },
   {
+    id: "spiderman", name: "Spider-Man | String Art 3D", tag: "Nuevo",
+    category: ["decor", "gamer"], price: "", launch: true, featured: true,
+    medidas: "", colores: "Negro y blanco", material: "PLA",
+    desc: "Arte y tecnología en una misma pieza. Un entramado de filamentos recrea el símbolo de la araña, con efecto visual a contraluz y base de apoyo. Ideal para escritorios y setups gamer.",
+    images: ["images/spiderman-portada.webp", "images/spiderman-frente.webp", "images/spiderman-diagonal.webp", "images/spiderman-tamano.webp"],
+    video: "videos/spiderman-string-art.mp4", videoPoster: "images/spiderman-video.webp"
+  },
+  {
     id: "karambit",
     name: "Karambit CS2",
     tag: "CS2",
@@ -68,18 +76,6 @@ const PRODUCTS = [
     material: "PLA",
     desc: "Figura de colección con base y nombre grabado, ideal para escritorio o vitrina.",
     images: ["images/messi-1.jpg"]
-  },
-  {
-    id: "spiderman",
-    name: "Spider-Man String Art",
-    tag: "String Art",
-    category: ["decor"],
-    price: "",
-    medidas: "",
-    colores: "Negro y rojo",
-    material: "PLA",
-    desc: "Cuadro circular de hilado con forma de tela de araña, sobre base con logo.",
-    images: ["images/spiderman-1.jpg", "images/spiderman-2.jpg"]
   },
   {
     id: "silueta",
@@ -141,7 +137,7 @@ function priceNode(p) {
   node.appendChild(el("span", {class:"price" + (p.price ? "" : " ask"), text:priceLabel(p)}));
   return node;
 }
-const priceLabel = p => (p.price && p.price.trim()) ? p.price : "Consultar precio";
+const priceLabel = p => (p.price && p.price.trim()) ? p.price : (p.launch ? "🔥 ¡PRECIO ESPECIAL DE LANZAMIENTO!" : "Consultar precio");
 
 /* Todos los enlaces con data-wa abren WhatsApp con ese mensaje */
 document.querySelectorAll("[data-wa]").forEach(a => {
