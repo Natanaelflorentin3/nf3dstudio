@@ -23,7 +23,7 @@ const PRODUCTS = [
     category: ["organizadores"], price: "", featured: true,
     medidas: "", colores: "Negro", material: "",
     desc: "Portalápices con diseño urbano, ideal para lapiceras, lápices y resaltadores.",
-    images: ["images/hoodie-1.webp", "images/hoodie-2.webp"],
+    images: ["images/hoodie-portada.webp", "images/hoodie-1.webp", "images/hoodie-2.webp"],
     video: "videos/portalapices-hoodie.mp4", videoPoster: "images/hoodie-video.webp"
   },
   {
@@ -31,7 +31,7 @@ const PRODUCTS = [
     category: ["organizadores"], price: "$5.000", oldPrice: "$7.000", featured: true,
     medidas: "", colores: "Negro; consultá otros colores", material: "",
     desc: "Tres compartimentos y acabado acanalado para mantener tus controles ordenados.",
-    images: ["images/controles-1.webp", "images/controles-2.webp", "images/controles-3.webp", "images/controles-4.webp"]
+    images: ["images/controles-portada.webp", "images/controles-1.webp", "images/controles-2.webp", "images/controles-3.webp", "images/controles-4.webp"]
   },
   {
     id: "karambit",
