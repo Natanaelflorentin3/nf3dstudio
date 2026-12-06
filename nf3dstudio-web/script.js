@@ -20,7 +20,7 @@ const WHATSAPP_NUMBER = "5493412633974";
 const PRODUCTS = [
   {
     id: "hoodie", name: "Portalápices Hoodie 3D", tag: "Nuevo",
-    category: ["organizadores"], price: "", featured: true,
+    category: ["organizadores"], price: "$10.000", featured: true,
     medidas: "", colores: "Negro", material: "",
     desc: "Portalápices con diseño urbano, ideal para lapiceras, lápices y resaltadores.",
     images: ["images/hoodie-portada.webp", "images/hoodie-1.webp", "images/hoodie-2.webp"],
@@ -35,9 +35,9 @@ const PRODUCTS = [
   },
   {
     id: "spiderman", name: "Spider-Man | String Art 3D", tag: "Nuevo",
-    category: ["decor", "gamer"], price: "", launch: true, featured: true,
+    category: ["decor", "gamer"], price: "$14.000", launch: true, featured: true,
     medidas: "", colores: "Negro y blanco", material: "PLA",
-    desc: "Arte y tecnología en una misma pieza. Un entramado de filamentos recrea el símbolo de la araña, con efecto visual a contraluz y base de apoyo. Ideal para escritorios y setups gamer.",
+    desc: "Arte y tecnología en una misma pieza. Un entramado de filamentos recrea el símbolo de la araña, con efecto visual a contraluz y base de apoyo. Ideal para escritorios y setups gamer. Incluye la base.",
     images: ["images/spiderman-portada.webp", "images/spiderman-frente.webp", "images/spiderman-diagonal.webp", "images/spiderman-tamano.webp"],
     video: "videos/spiderman-string-art.mp4", videoPoster: "images/spiderman-video.webp"
   },
@@ -46,11 +46,11 @@ const PRODUCTS = [
     name: "Karambit CS2",
     tag: "CS2",
     category: ["gamer"],
-    price: "",
+    price: "$10.000",
     medidas: "",
     colores: "Blanco",
     material: "PLA",
-    desc: "Réplica decorativa del karambit de Counter-Strike 2 para exhibir en tu setup.",
+    desc: "Réplica decorativa del karambit de Counter-Strike 2 para exhibir en tu setup. Con base exhibidora NF3D: $11.000.",
     images: ["images/karambit-1.jpg", "images/karambit-2.jpg"]
   },
   {
@@ -58,7 +58,7 @@ const PRODUCTS = [
     name: "Mate River Plate",
     tag: "Mates",
     category: ["futbol"],
-    price: "",
+    price: "$13.000",
     medidas: "",
     colores: "Blanco, rojo y negro",
     material: "PLA",
@@ -70,7 +70,7 @@ const PRODUCTS = [
     name: "Figura Messi",
     tag: "Figura",
     category: ["decor", "futbol"],
-    price: "",
+    price: "$16.000",
     medidas: "",
     colores: "Blanco",
     material: "PLA",
