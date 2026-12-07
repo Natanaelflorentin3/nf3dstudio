@@ -302,5 +302,3 @@ ul,ol{list-style:none}
 .hs-badge span{font-size:12px;opacity:.9}
 @media(max-width:900px){.hero-showcase{height:340px;margin-top:8px}.hs-badge{left:10px;bottom:10px}}
 @media(max-width:560px){.hero-showcase{height:280px;gap:8px}.hs-badge strong{font-size:14px}.hs-badge span{display:none}}
-
-.price-valid{font-size:13px;opacity:.8;margin-top:4px}
