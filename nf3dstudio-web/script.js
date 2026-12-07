@@ -20,7 +20,7 @@ const WHATSAPP_NUMBER = "5493412633974";
 const PRODUCTS = [
   {
     id: "hoodie", name: "Portalápices Hoodie 3D", tag: "Nuevo",
-    category: ["organizadores"], price: "", featured: true,
+    category: ["organizadores"], price: "$10.000", featured: true,
     medidas: "", colores: "Negro", material: "",
     desc: "Portalápices con diseño urbano, ideal para lapiceras, lápices y resaltadores.",
     images: ["images/hoodie-portada.webp", "images/hoodie-1.webp", "images/hoodie-2.webp"],
@@ -35,26 +35,26 @@ const PRODUCTS = [
   },
   {
     id: "spiderman", name: "Spider-Man | String Art 3D", tag: "Nuevo",
-    category: ["decor", "gamer"], price: "", launch: true, featured: true,
+    category: ["decor", "gamer"], price: "$14.000", launch: true, featured: true,
     medidas: "", colores: "Negro y blanco", material: "PLA",
-    desc: "Arte y tecnología en una misma pieza. Un entramado de filamentos recrea el símbolo de la araña, con efecto visual a contraluz y base de apoyo. Ideal para escritorios y setups gamer.",
+    desc: "Arte y tecnología en una misma pieza. Un entramado de filamentos recrea el símbolo de la araña, con efecto visual a contraluz y base de apoyo. Ideal para escritorios y setups gamer. Incluye la base.",
     images: ["images/spiderman-portada.webp", "images/spiderman-frente.webp", "images/spiderman-diagonal.webp", "images/spiderman-tamano.webp"],
     video: "videos/spiderman-string-art.mp4", videoPoster: "images/spiderman-video.webp"
   },
   {
     id: "bandejas-navidad", name: "Bandejitas navideñas 3D", tag: "Navidad",
-    category: ["decor"], price: "", launch: true, featured: true,
+    category: ["decor"], price: "$3.500", launch: true, featured: true,
     medidas: "", colores: "Rojo", material: "",
-    desc: "Bandejitas con forma de arbolito de Navidad, ideales para decorar y organizar pequeños objetos. Disponibles por unidad o en sets de 2 y 3 piezas.",
+    desc: "Bandejitas con forma de arbolito de Navidad, ideales para decorar y organizar pequeños objetos. Por unidad $3.500 · 2 por $6.000 · 3 por $9.000.",
     images: ["images/navidad-0.webp", "images/navidad-1.webp", "images/navidad-2.webp", "images/navidad-3.webp", "images/navidad-4.webp"]
   },
   {
     id: "karambit",
     name: "Karambit 3D | Gaming Skins Edition",
     tag: "Gamer Edition",
-    category: ["gamer"], featured: true, exhibition: true,
-    price: "", medidas: "", colores: "Rojo y azul", material: "",
-    desc: "Reproducciones de skins de videojuegos impresas en 3D, con soporte de exhibición. Piezas decorativas sin filo y no funcionales.",
+    category: ["gamer"], featured: true,
+    price: "$10.000", medidas: "", colores: "Rojo y azul", material: "",
+    desc: "Reproducciones de skins de videojuegos impresas en 3D, con soporte de exhibición. Piezas decorativas sin filo y no funcionales. Karambit solo $10.000 · con soporte de exhibición $12.000.",
     images: ["images/karambit-gamer-0.webp", "images/karambit-gamer-1.webp", "images/karambit-gamer-2.webp", "images/karambit-gamer-3.webp", "images/karambit-gamer-4.webp", "images/karambit-gamer-5.webp"],
     video: "videos/karambit-gamer.mp4", videoPoster: "images/karambit-gamer-1.webp"
   },
@@ -63,7 +63,7 @@ const PRODUCTS = [
     name: "Mate River Plate",
     tag: "Mates",
     category: ["futbol"],
-    price: "",
+    price: "$10.000",
     medidas: "",
     colores: "Blanco, rojo y negro",
     material: "PLA",
@@ -75,7 +75,7 @@ const PRODUCTS = [
     name: "Figura Messi",
     tag: "Figura",
     category: ["decor", "futbol"],
-    price: "",
+    price: "$15.000",
     medidas: "",
     colores: "Blanco",
     material: "PLA",
