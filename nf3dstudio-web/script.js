@@ -50,15 +50,13 @@ const PRODUCTS = [
   },
   {
     id: "karambit",
-    name: "Karambit CS2",
-    tag: "CS2",
-    category: ["gamer"],
-    price: "",
-    medidas: "",
-    colores: "Blanco",
-    material: "PLA",
-    desc: "Réplica decorativa del karambit de Counter-Strike 2 para exhibir en tu setup.",
-    images: ["images/karambit-1.jpg", "images/karambit-2.jpg"]
+    name: "Karambit 3D | Gaming Skins Edition",
+    tag: "Gamer Edition",
+    category: ["gamer"], featured: true, exhibition: true,
+    price: "", medidas: "", colores: "Rojo y azul", material: "",
+    desc: "Reproducciones de skins de videojuegos impresas en 3D, con soporte de exhibición. Piezas decorativas sin filo y no funcionales.",
+    images: ["images/karambit-gamer-0.webp", "images/karambit-gamer-1.webp", "images/karambit-gamer-2.webp", "images/karambit-gamer-3.webp", "images/karambit-gamer-4.webp", "images/karambit-gamer-5.webp"],
+    video: "videos/karambit-gamer.mp4", videoPoster: "images/karambit-gamer-1.webp"
   },
   {
     id: "mate-river",
@@ -196,7 +194,7 @@ function buildCard(p, index) {
     el("h3", { text: p.name }),
     el("p", { class: "card-desc", text: p.desc }),
     dl,
-    foot
+    ...(p.exhibition ? [] : [foot])
   ]);
 
   const card = el("article", { class: "card" }, [media, body]);
@@ -263,7 +261,9 @@ function renderLightbox() {
   }
   lbTitle.textContent = current.name;
   lbPrice.replaceChildren(priceNode(current));
-  lbOrder.href = waLink(orderMessage(current));
+  lbOrder.hidden = !!current.exhibition;
+  lbPrice.hidden = !!current.exhibition;
+  lbOrder.href = current.exhibition ? "#" : waLink(orderMessage(current));
   const many = items.length > 1;
   lbPrev.hidden = !many;
   lbNext.hidden = !many;
