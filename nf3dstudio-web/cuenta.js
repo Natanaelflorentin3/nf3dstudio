@@ -279,28 +279,47 @@ function abrirCarrito() {
   const confirmar = h("button", { class: "btn btn-red nf-full", type: "button", onclick: async () => {
       if (!user) { abrirLogin("Iniciá sesión para confirmar tu pedido. Tu carrito queda guardado."); return; }
       confirmar.disabled = true; msg.textContent = "";
-      const items = leerCarrito().map(x => ({ producto_id: x.id, cantidad: x.cantidad, color: x.color || null }));
+      // Se abre la pestaña ya mismo (dentro del toque) para que el navegador no la bloquee
+      const ventana = window.open("", "_blank");
+      const carrito = leerCarrito();
+      const items = carrito.map(x => ({ producto_id: x.id, cantidad: x.cantidad, color: x.color || null }));
       const { data: id, error } = await sb.rpc("crear_pedido", { items, notas: notas.value.trim() || null, telefono: tel.value.trim() || null });
       confirmar.disabled = false;
-      if (error) { msg.textContent = traducirError(error); return; }
+      if (error) { if (ventana) ventana.close(); msg.textContent = traducirError(error); return; }
       if (tel.value.trim() && perfil) { sb.from("perfiles").update({ telefono: tel.value.trim() }).eq("id", user.id).then(() => {}); perfil.telefono = tel.value.trim(); }
+      const texto = mensajePedido(id, carrito, total, aCotizar, notas.value.trim(), tel.value.trim());
+      const url = NF.waLink ? NF.waLink(texto) : "#";
       guardarCarrito([]);
       if (NF.track) NF.track("purchase_request", { pedido_id: id });
-      const texto = "Hola! Hice el pedido #" + id + " en la web de NF3D Studio.";
+      if (ventana) ventana.location.href = url;
       abrirPanel("¡Pedido enviado!", h("div", { class: "nf-empty" },
         h("p", { class: "nf-big", text: "Pedido #" + id }),
-        h("p", { text: "Ya lo recibimos. Te escribimos por WhatsApp para confirmar colores, precio final y entrega. Podés seguir el estado en Mi cuenta." }),
-        h("a", { class: "btn btn-red", href: NF.waLink ? NF.waLink(texto) : "#", target: "_blank", rel: "noopener" }, "Avisar por WhatsApp"),
+        h("p", { text: "Ya quedó registrado. Se abrió WhatsApp con el detalle: tocá enviar para que te confirmemos colores, precio final y entrega. Podés seguir el estado en Mi cuenta." }),
+        h("a", { class: "btn btn-red", href: url, target: "_blank", rel: "noopener" }, ventana ? "Abrir WhatsApp de nuevo" : "Enviar pedido por WhatsApp"),
         h("button", { class: "btn btn-ghost", type: "button", onclick: abrirCuenta }, "Ver mis pedidos")));
-    } }, user ? "Confirmar pedido" : "Ingresar y confirmar pedido");
+    } }, user ? "Confirmar y enviar por WhatsApp" : "Ingresar y confirmar pedido");
   abrirPanel("Tu carrito", h("div", {},
     lista,
     h("div", { class: "nf-total" }, h("span", { text: "Total" }), h("strong", { text: pesos(total) + (aCotizar ? " + a cotizar" : "") })),
     h("label", { class: "nf-field" }, "WhatsApp de contacto", tel),
     h("label", { class: "nf-field" }, "Notas del pedido", notas),
     confirmar, msg,
-    h("p", { class: "nf-legal", text: "No se cobra nada en la web: te confirmamos precio y entrega por WhatsApp antes de imprimir." })
+    h("p", { class: "nf-legal", text: "No se cobra nada en la web: al confirmar se abre WhatsApp con tu pedido y te confirmamos precio y entrega antes de imprimir." })
   ));
+}
+function mensajePedido(id, carrito, total, aCotizar, notas, tel) {
+  const lineas = carrito.map(x => {
+    const p = prodById(x.id);
+    const db = productosDB && productosDB.find(d => d.id === x.id);
+    const precio = db ? db.precio : null;
+    return "• " + x.cantidad + " × " + (p ? p.name : x.id) + (x.color ? " (" + x.color + ")" : "") + (precio != null ? " — " + pesos(precio * x.cantidad) : "");
+  });
+  const nombre = (perfil && perfil.nombre) || (user && user.email) || "";
+  return ["Hola! Hice el pedido #" + id + " en la web de NF3D Studio:", "", ...lineas, "",
+    "Total: " + pesos(total) + (aCotizar ? " + a cotizar" : ""),
+    notas ? "Notas: " + notas : null,
+    nombre ? "Nombre: " + nombre : null,
+    tel ? "Mi WhatsApp: " + tel : null].filter(l => l != null).join("\n");
 }
 function cambiarCantidad(i, d) {
   const c = leerCarrito();
