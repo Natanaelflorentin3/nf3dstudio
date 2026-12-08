@@ -199,11 +199,25 @@ function buildCard(p, index) {
 
   const card = el("article", { class: "card" }, [media, body]);
   card.dataset.cat = p.category.join(" ");
+  card.dataset.id = p.id;
   return card;
 }
 
-PRODUCTS.forEach((p, i) => { grid.appendChild(buildCard(p, i)); if(p.featured) document.getElementById("featured-grid").appendChild(buildCard(p,i)); });
-if (!PRODUCTS.some(p=>p.featured)) document.querySelector(".featured").hidden = true;
+/* Dibuja el catálogo. cuenta.js lo vuelve a llamar cuando trae los productos y precios desde la base de datos */
+function renderCatalog(reapplyFilter) {
+  const featuredGrid = document.getElementById("featured-grid");
+  grid.replaceChildren();
+  featuredGrid.replaceChildren();
+  PRODUCTS.forEach((p, i) => { grid.appendChild(buildCard(p, i)); if (p.featured) featuredGrid.appendChild(buildCard(p, i)); });
+  document.querySelector(".featured").hidden = !PRODUCTS.some(p => p.featured);
+  if (reapplyFilter) {
+    const active = document.querySelector(".filter.is-active");
+    applyFilter(active ? active.dataset.filter : "all");
+  }
+  document.dispatchEvent(new CustomEvent("catalog:rendered"));
+}
+renderCatalog(false);
+window.NF3D = { PRODUCTS, waLink, renderCatalog: () => renderCatalog(true), track };
 
 /* ---------- Filtros ---------- */
 const filterBtns = document.querySelectorAll(".filter");
