@@ -86,27 +86,79 @@ async function pintarPedidos(cont) {
 async function pintarProductos(cont) {
   const { data, error } = await sb.from("productos").select("*").order("orden");
   if (error) { cont.replaceChildren(h("p", { class: "adm-msg", text: "Error: " + error.message })); return; }
+  const btnS = "padding:4px 9px;border-radius:6px;border:1px solid #444;background:transparent;color:inherit;cursor:pointer";
+
+  /* Cambia de lugar dos productos en el catálogo (intercambia su "orden") */
+  async function mover(i, dir) {
+    const a = data[i], b = data[i + dir];
+    if (!b) return;
+    const oa = a.orden, ob = b.orden === a.orden ? a.orden + dir : b.orden;
+    const r1 = await sb.from("productos").update({ orden: ob }).eq("id", a.id);
+    const r2 = await sb.from("productos").update({ orden: oa }).eq("id", b.id);
+    if (r1.error || r2.error) { alert("No se pudo mover: " + (r1.error || r2.error).message); return; }
+    pintarProductos(cont);
+  }
+
+  const filas = [];
+  data.forEach((p, i) => {
+    const ok = h("span", { class: "adm-saved" });
+    const guardar = async cambios => {
+      ok.textContent = "Guardando…";
+      const { error } = await sb.from("productos").update(cambios).eq("id", p.id);
+      ok.textContent = error ? "Error" : "Guardado ✓";
+      setTimeout(() => ok.textContent = "", 2000);
+      return !error;
+    };
+    const portada = h("img", { src: (p.imagenes && p.imagenes[0]) || "", alt: "" });
+
+    /* Fila desplegable para ordenar las fotos del producto */
+    const fotosCelda = h("td", { colspan: "6" });
+    const fotosFila = h("tr", { hidden: true }, fotosCelda);
+    const pintarFotos = () => {
+      const imgs = p.imagenes || [];
+      const mov = async (j, d) => {
+        const k = j + d;
+        if (k < 0 || k >= imgs.length) return;
+        const n = imgs.slice(); [n[j], n[k]] = [n[k], n[j]];
+        if (await guardar({ imagenes: n })) { p.imagenes = n; portada.src = n[0] || ""; pintarFotos(); }
+      };
+      const hacerPortada = async j => {
+        const n = imgs.slice(); const [x] = n.splice(j, 1); n.unshift(x);
+        if (await guardar({ imagenes: n })) { p.imagenes = n; portada.src = n[0] || ""; pintarFotos(); }
+      };
+      fotosCelda.replaceChildren(
+        h("p", { class: "muted", text: "La primera foto es la portada. Usá las flechas para cambiar el orden; se guarda solo." }),
+        h("div", { style: "display:flex;flex-wrap:wrap;gap:12px;padding:6px 0 12px" },
+          imgs.map((src, j) => h("div", { style: "display:flex;flex-direction:column;align-items:center;gap:6px;width:110px" },
+            h("img", { src, alt: "", style: "width:110px;height:110px;object-fit:cover;border-radius:8px;border:" + (j === 0 ? "2px solid #e32636" : "1px solid #444") }),
+            h("span", { style: "font-size:12px", text: j === 0 ? "Portada" : "Foto " + (j + 1) }),
+            h("div", { style: "display:flex;gap:4px" },
+              h("button", { style: btnS, disabled: j === 0, title: "Mover a la izquierda", onclick: () => mov(j, -1) }, "◀"),
+              j > 0 ? h("button", { style: btnS, title: "Poner de portada", onclick: () => hacerPortada(j) }, "★") : null,
+              h("button", { style: btnS, disabled: j === imgs.length - 1, title: "Mover a la derecha", onclick: () => mov(j, 1) }, "▶"))))));
+    };
+
+    filas.push(h("tr", {},
+      h("td", { class: "hide-sm" }, portada),
+      h("td", {}, p.nombre, h("br"),
+        h("button", { style: btnS + ";margin-top:6px", onclick: () => { fotosFila.hidden = !fotosFila.hidden; if (!fotosFila.hidden) pintarFotos(); } },
+          "Ordenar fotos (" + ((p.imagenes || []).length) + ")")),
+      h("td", {}, h("input", { type: "number", min: "0", step: "500", value: p.precio ?? "", "aria-label": "Precio de " + p.nombre,
+        onchange: e => guardar({ precio: e.target.value === "" ? null : Math.round(Number(e.target.value)) }) })),
+      h("td", {}, h("input", { type: "checkbox", checked: p.activo, "aria-label": "Mostrar " + p.nombre + " en la tienda",
+        onchange: e => guardar({ activo: e.target.checked }) })),
+      h("td", { style: "white-space:nowrap" },
+        h("button", { style: btnS, disabled: i === 0, title: "Subir en el catálogo", onclick: () => mover(i, -1) }, "▲"), " ",
+        h("button", { style: btnS, disabled: i === data.length - 1, title: "Bajar en el catálogo", onclick: () => mover(i, 1) }, "▼")),
+      h("td", {}, ok)));
+    filas.push(fotosFila);
+  });
+
   cont.replaceChildren(
-    h("p", { class: "muted", text: "Cambiá el precio y tocá fuera del campo para guardar. Vacío = \"Consultar precio\". Los cambios se ven en la tienda al recargar." }),
+    h("p", { class: "muted", text: "Cambiá el precio y tocá fuera del campo para guardar. Vacío = \"Consultar precio\". Con ▲▼ cambiás el orden del catálogo y con \"Ordenar fotos\" el orden de las fotos. Los cambios se ven en la tienda al recargar." }),
     h("table", { class: "adm-table" },
-      h("thead", {}, h("tr", {}, h("th", { class: "hide-sm" }), h("th", { text: "Producto" }), h("th", { text: "Precio ($)" }), h("th", { text: "Visible" }), h("th", {}))),
-      h("tbody", {}, data.map(p => {
-        const ok = h("span", { class: "adm-saved" });
-        const guardar = async cambios => {
-          ok.textContent = "Guardando…";
-          const { error } = await sb.from("productos").update(cambios).eq("id", p.id);
-          ok.textContent = error ? "Error" : "Guardado ✓";
-          setTimeout(() => ok.textContent = "", 2000);
-        };
-        return h("tr", {},
-          h("td", { class: "hide-sm" }, p.imagenes && p.imagenes[0] ? h("img", { src: p.imagenes[0], alt: "" }) : null),
-          h("td", { text: p.nombre }),
-          h("td", {}, h("input", { type: "number", min: "0", step: "500", value: p.precio ?? "", "aria-label": "Precio de " + p.nombre,
-            onchange: e => guardar({ precio: e.target.value === "" ? null : Math.round(Number(e.target.value)) }) })),
-          h("td", {}, h("input", { type: "checkbox", checked: p.activo, "aria-label": "Mostrar " + p.nombre + " en la tienda",
-            onchange: e => guardar({ activo: e.target.checked }) })),
-          h("td", {}, ok));
-      }))));
+      h("thead", {}, h("tr", {}, h("th", { class: "hide-sm" }), h("th", { text: "Producto" }), h("th", { text: "Precio ($)" }), h("th", { text: "Visible" }), h("th", { text: "Orden" }), h("th", {}))),
+      h("tbody", {}, filas)));
 }
 
 sb.auth.onAuthStateChange(() => {});
